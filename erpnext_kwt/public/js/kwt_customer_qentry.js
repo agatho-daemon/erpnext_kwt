@@ -179,7 +179,40 @@ class KuwaitPartyQuickEntryForm extends NativePartyQuickEntryForm {
 
 frappe.ui.form.CustomerQuickEntryForm = class KuwaitCustomerQuickEntryForm extends (
   KuwaitPartyQuickEntryForm
-) {};
+) {
+  set_meta_and_mandatory_fields() {
+    super.set_meta_and_mandatory_fields();
+    const territory = this.meta.fields.find(
+      (field) => field.fieldname === "territory"
+    );
+    if (!territory || territory.hidden || territory.read_only) return;
+
+    this.docfields = this.docfields.filter(
+      (field) => field.fieldname !== "territory"
+    );
+    const type_index = this.docfields.findIndex(
+      (field) => field.fieldname === "customer_type"
+    );
+    this.docfields.splice(
+      type_index < 0 ? this.docfields.length : type_index + 1,
+      0,
+      {
+        ...territory,
+        get_query: () => ({ filters: { is_group: 0 } }),
+      }
+    );
+  }
+
+  update_doc() {
+    const doc = super.update_doc();
+    for (const field of ["first_name", "last_name"]) {
+      const alias = `map_to_${field}`;
+      if (doc[alias]) doc[field] = doc[alias];
+      delete doc[alias];
+    }
+    return doc;
+  }
+};
 
 frappe.ui.form.SupplierQuickEntryForm = class KuwaitSupplierQuickEntryForm extends (
   KuwaitPartyQuickEntryForm
