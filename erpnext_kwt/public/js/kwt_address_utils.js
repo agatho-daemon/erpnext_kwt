@@ -124,6 +124,8 @@ export function get_structured_address_fields() {
 }
 
 export function get_quick_entry_address_fields() {
+  const show_contact_names =
+    "eval:doc.customer_type=='Company' || doc.customer_type=='Individual' || doc.supplier_type=='Company'";
   const kuwait_only = "eval:doc.country_address=='Kuwait'";
   const outside_kuwait = "eval:doc.country_address!='Kuwait'";
   const structured_fields = get_structured_address_fields().map((field) => ({
@@ -141,22 +143,19 @@ export function get_quick_entry_address_fields() {
       label: __("First Name"),
       fieldname: "map_to_first_name",
       fieldtype: "Data",
-      depends_on:
-        "eval:doc.customer_type=='Company' || doc.supplier_type=='Company'",
+      depends_on: show_contact_names,
     },
     {
       label: __("Middle Name"),
       fieldname: "map_to_middle_name",
       fieldtype: "Data",
-      depends_on:
-        "eval:doc.customer_type=='Company' || doc.supplier_type=='Company'",
+      depends_on: show_contact_names,
     },
     {
       label: __("Last Name"),
       fieldname: "map_to_last_name",
       fieldtype: "Data",
-      depends_on:
-        "eval:doc.customer_type=='Company' || doc.supplier_type=='Company'",
+      depends_on: show_contact_names,
     },
     { fieldtype: "Column Break" },
     {
